@@ -1,0 +1,66 @@
+{
+  "id": "first-light",
+  "title": "Pierwsze światło · ćwiczenie SATB",
+  "author": "ChoirSync",
+  "key": "C major",
+  "version": "1",
+  "time_signature": { "numerator": 4, "denominator": 4 },
+  "default_tempo_bpm": 84,
+  "duration_beats": 16,
+  "sections": [
+    { "id": "opening", "name": "Otwarcie", "start_beat": 0, "end_beat": 8 },
+    { "id": "answer", "name": "Odpowiedź", "start_beat": 8, "end_beat": 16 }
+  ],
+  "voices": [
+    {
+      "id": "soprano", "name": "Sopran", "notes": [
+        { "pitch": 72, "start_beat": 0, "duration_beats": 1.5 },
+        { "pitch": 74, "start_beat": 1.5, "duration_beats": 0.5 },
+        { "pitch": 76, "start_beat": 2, "duration_beats": 2 },
+        { "pitch": 77, "start_beat": 4, "duration_beats": 2 },
+        { "pitch": 76, "start_beat": 6, "duration_beats": 1 },
+        { "pitch": 74, "start_beat": 7, "duration_beats": 1 },
+        { "pitch": 79, "start_beat": 8, "duration_beats": 2 },
+        { "pitch": 77, "start_beat": 10.5, "duration_beats": 0.5 },
+        { "pitch": 76, "start_beat": 11, "duration_beats": 1 },
+        { "pitch": 74, "start_beat": 12, "duration_beats": 1 },
+        { "pitch": 72, "start_beat": 13, "duration_beats": 3 }
+      ]
+    },
+    {
+      "id": "alto", "name": "Alt", "notes": [
+        { "pitch": 67, "start_beat": 0, "duration_beats": 4 },
+        { "pitch": 69, "start_beat": 4, "duration_beats": 2 },
+        { "pitch": 67, "start_beat": 6, "duration_beats": 2 },
+        { "pitch": 71, "start_beat": 8, "duration_beats": 2 },
+        { "pitch": 69, "start_beat": 10, "duration_beats": 1 },
+        { "pitch": 67, "start_beat": 11, "duration_beats": 1 },
+        { "pitch": 65, "start_beat": 12, "duration_beats": 1 },
+        { "pitch": 64, "start_beat": 13, "duration_beats": 3 }
+      ]
+    },
+    {
+      "id": "tenor", "name": "Tenor", "notes": [
+        { "pitch": 64, "start_beat": 0, "duration_beats": 2 },
+        { "pitch": 60, "start_beat": 2, "duration_beats": 4 },
+        { "pitch": 64, "start_beat": 6, "duration_beats": 1 },
+        { "pitch": 62, "start_beat": 7, "duration_beats": 1 },
+        { "pitch": 62, "start_beat": 8, "duration_beats": 3 },
+        { "pitch": 60, "start_beat": 11, "duration_beats": 1 },
+        { "pitch": 59, "start_beat": 12, "duration_beats": 1 },
+        { "pitch": 60, "start_beat": 13, "duration_beats": 3 }
+      ]
+    },
+    {
+      "id": "bass", "name": "Bas", "notes": [
+        { "pitch": 48, "start_beat": 0, "duration_beats": 4 },
+        { "pitch": 53, "start_beat": 4, "duration_beats": 2 },
+        { "pitch": 48, "start_beat": 6, "duration_beats": 2 },
+        { "pitch": 55, "start_beat": 8, "duration_beats": 3 },
+        { "pitch": 48, "start_beat": 11, "duration_beats": 1 },
+        { "pitch": 55, "start_beat": 12, "duration_beats": 1 },
+        { "pitch": 48, "start_beat": 13, "duration_beats": 3 }
+      ]
+    }
+  ]
+}

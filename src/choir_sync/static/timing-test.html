@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChoirSync · Próba synchronizacji</title>
+  <link rel="stylesheet" href="/assets/timing-test.css">
+  <script type="module" src="/assets/timing-test.mjs"></script>
+</head>
+<body>
+  <main>
+    <h1>Próba synchronizacji</h1>
+    <p>Załóż słuchawki, ustaw niski poziom głośności i pozostaw tę kartę otwartą.</p>
+    <p id="status" role="status">Łączenie z serwerem…</p>
+    <button id="audio" type="button">Włącz dźwięk</button>
+    <div id="saved-offsets" hidden>
+      <label for="offset-profile">Zapisana korekta</label>
+      <select id="offset-profile"><option value="">Wpisz ręcznie</option></select>
+    </div>
+    <label for="offset">Korekta słuchawek (ms)</label>
+    <input id="offset" type="number" min="-300" max="300" step="5" value="0" inputmode="numeric" aria-describedby="offset-help">
+    <p id="offset-help">Wartość dodatnia przyspiesza dźwięk. Korekta obowiązuje od następnej próby.</p>
+    <dl>
+      <dt>Opóźnienie sieci (RTT)</dt><dd id="rtt">—</dd>
+      <dt>Źródło czasu audio</dt><dd id="mapping">—</dd>
+      <dt>Zaplanowane / pominięte kliknięcia</dt><dd id="counts">0 / 0</dd>
+    </dl>
+    <details>
+      <summary>Uruchom próbę jako organizator</summary>
+      <form id="run-form">
+        <label for="code">Kod z terminala</label>
+        <input id="code" type="password" required autocomplete="off">
+        <label for="count">Liczba kliknięć (jedno na sekundę)</label>
+        <input id="count" type="number" min="5" max="600" value="20" required>
+        <button id="start" disabled>Rozpocznij próbę</button>
+        <p id="error" role="alert"></p>
+      </form>
+    </details>
+  </main>
+</body>
+</html>

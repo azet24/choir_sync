@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChoirSync · Połącz urządzenie</title>
+  <link rel="stylesheet" href="/assets/player.css">
+  <script type="module" src="/assets/connect.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>ChoirSync</h1>
+      <a href="/">Wróć do odtwarzacza</a>
+    </header>
+    <section aria-labelledby="connect-heading">
+      <h2 id="connect-heading">Połącz inne urządzenie</h2>
+      <p id="status" role="status">Wczytywanie adresów…</p>
+      <div id="join" hidden>
+        <p>Połącz telefon z tą samą siecią Wi‑Fi. Zeskanuj kod albo otwórz adres odtwarzacza.</p>
+        <label for="address">Adres w sieci lokalnej</label>
+        <select id="address"></select>
+        <p class="join-link"><a id="join-url"></a></p>
+        <img id="qr" class="join-qr" alt="Kod QR adresu odtwarzacza">
+      </div>
+      <p id="library-status" role="status"></p>
+    </section>
+    <a href="/timing-test">Otwórz próbę synchronizacji</a>
+  </main>
+</body>
+</html>

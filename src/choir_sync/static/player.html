@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChoirSync · Próba indywidualna</title>
+  <link rel="stylesheet" href="/assets/player.css">
+  <script type="module" src="/assets/player.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>ChoirSync</h1><p>Próba indywidualna</p>
+      <a href="/connect">Połącz inne urządzenie</a>
+    </header>
+    <section aria-labelledby="rehearsal-heading">
+      <h2 id="rehearsal-heading">Próba zespołowa</h2>
+      <form id="session-form">
+        <div class="columns">
+          <div><label for="participant-name">Twoje imię</label><input id="participant-name" maxlength="40" required autocomplete="nickname"></div>
+          <div><label for="session-code">Kod próby</label><input id="session-code" maxlength="8" autocapitalize="characters" spellcheck="false"></div>
+        </div>
+        <div class="actions">
+          <button type="submit" value="join">Dołącz</button>
+          <button type="submit" value="create">Utwórz próbę</button>
+        </div>
+      </form>
+      <div id="session-panel" hidden>
+        <p id="session-summary"></p>
+        <p id="session-clock"></p>
+        <p id="session-timing"></p>
+        <p id="session-entry" role="status"></p>
+        <p id="leader-status" role="status"></p>
+        <div class="options">
+          <label><input type="checkbox" id="follow-leader"> Podążaj za prowadzącym</label>
+          <label><input type="checkbox" id="participant-ready"> Gotowość do próby</label>
+        </div>
+        <ul id="session-roster" aria-label="Uczestnicy próby"></ul>
+        <form id="transfer-form" hidden>
+          <label for="transfer-target">Nowy prowadzący</label>
+          <select id="transfer-target" required></select>
+          <button type="submit">Przekaż prowadzenie</button>
+        </form>
+        <button id="claim-leader" type="button" hidden>Przejmij prowadzenie</button>
+        <button id="session-leave" type="button">Opuść próbę</button>
+      </div>
+      <p id="session-status" role="status"></p>
+    </section>
+    <p id="library-status" role="status">Wczytywanie utworów…</p>
+    <label for="song">Utwór</label>
+    <select id="song" disabled></select>
+    <section aria-labelledby="playback-heading">
+      <h2 id="playback-heading">Odtwarzanie</h2>
+      <button id="enable" type="button">Włącz dźwięk</button>
+      <p id="audio-status" role="status">Dźwięk jest wyłączony.</p>
+      <details id="calibration">
+        <summary>Kalibracja słuchawek</summary>
+        <p>Wartość dodatnia przyspiesza dźwięk. Korekta nie jest wymagana do dołączenia do próby.</p>
+        <form id="calibration-form">
+          <label for="calibration-profiles">Zapisane słuchawki</label>
+          <select id="calibration-profiles"></select>
+          <div class="columns">
+            <div><label for="calibration-name">Nazwa słuchawek</label><input id="calibration-name" maxlength="40" required></div>
+            <div><label for="calibration-offset">Korekta (ms)</label><input id="calibration-offset" type="number" min="-300" max="300" step="5" value="0" required></div>
+          </div>
+          <div class="actions">
+            <button type="submit">Użyj tych słuchawek i zapisz</button>
+            <button id="calibration-skip" type="button">Pomiń</button>
+          </div>
+        </form>
+        <p id="calibration-status" role="status">Czas słuchawek niezweryfikowany.</p>
+        <a href="/timing-test" target="_blank" rel="noopener">Otwórz kliki kalibracyjne w nowej karcie</a>
+      </details>
+      <fieldset id="transport" disabled>
+        <legend>Sterowanie</legend>
+        <div class="actions">
+          <button id="play" class="primary" type="button">Odtwórz</button>
+          <button id="stop" type="button">Zatrzymaj</button>
+          <button id="restart" type="button">Od początku</button>
+        </div>
+        <div class="progress">
+          <label for="position">Pozycja</label>
+          <output id="measure" for="position"></output>
+        </div>
+        <input id="position" type="range" min="0" max="1" step="any" value="0">
+        <div class="columns">
+          <div><label for="tempo">Tempo (BPM)</label><input id="tempo" type="number" min="40" max="180" step="any" value="84"></div>
+          <div><label for="count-in">Odliczanie</label><select id="count-in"><option value="0">Bez odliczania</option><option value="1">1 takt</option><option value="2">2 takty</option></select></div>
+        </div>
+        <div class="options">
+          <label><input id="loop" type="checkbox"> Zapętl zakres</label>
+          <label><input id="metronome" type="checkbox"> Metronom</label>
+        </div>
+        <label for="section">Zakres</label>
+        <select id="section"></select>
+        <div id="custom-range" class="columns" hidden>
+          <div><label for="first-measure">Od taktu</label><input id="first-measure" type="number" min="1" step="1" value="1"></div>
+          <div><label for="last-measure">Do taktu</label><input id="last-measure" type="number" min="1" step="1" value="1"></div>
+        </div>
+        <p id="range-error" role="status" hidden></p>
+      </fieldset>
+    </section>
+    <section aria-labelledby="mixer-heading">
+      <h2 id="mixer-heading">Mikser głosów</h2>
+      <fieldset id="mixer" disabled>
+        <legend>Ustawienia słuchawek</legend>
+        <div class="columns">
+          <div><label for="preset">Brzmienie</label><select id="preset"><option value="soft">Łagodne</option><option value="organ">Organy</option><option value="piano">Fortepian</option></select></div>
+          <div><label for="emphasis">Wyróżnij głos</label><select id="emphasis"></select></div>
+        </div>
+        <div class="progress">
+          <label for="master">Głośność główna</label><output id="master-value" for="master"></output>
+        </div>
+        <input id="master" type="range" min="0" max="100" value="65">
+        <div id="voices"></div>
+        <button id="reset-mix" type="button">Resetuj mikser</button>
+      </fieldset>
+    </section>
+  </main>
+</body>
+</html>

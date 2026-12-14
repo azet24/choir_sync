@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light dark;
+  font: 1rem / 1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 34rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+button, input, select, summary {
+  font: inherit;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+}
+
+button, input, select {
+  padding: 0.4rem 0.75rem;
+}
+
+label, form button {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.5rem;
+}
+
+dd {
+  margin: 0;
+}
