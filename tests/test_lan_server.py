@@ -85,6 +85,15 @@ def test_integrated_server_serves_routes_qr_and_websocket_from_one_origin():
                     assert image.startswith(b"\x89PNG\r\n\x1a\n")
                     images.append(image)
             assert images[0] != images[1]
+            async with client.get(
+                "/join-qr/1.png", params={"join": "ABCD2345"}
+            ) as response:
+                assert response.status == 200
+                assert await response.read() != images[1]
+            async with client.get(
+                "/join-qr/1.png", params={"join": "ABCD2345&bad=1"}
+            ) as response:
+                assert response.status == 400
             async with client.get("/join-qr/2.png") as response:
                 assert response.status == 404
             async with client.ws_connect(

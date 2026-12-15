@@ -1,4 +1,8 @@
-const PRESETS = new Set(["soft", "organ", "piano"]);
+const PRESETS = new Set(["soft", "organ", "piano", "sine"]);
+
+export function validPreset(preset) {
+  return PRESETS.has(preset);
+}
 
 function level(value, fallback) {
   return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback;
@@ -7,7 +11,7 @@ function level(value, fallback) {
 export function makeMix(voices, saved = {}) {
   return {
     master: level(saved?.master, 0.65),
-    preset: PRESETS.has(saved?.preset) ? saved.preset : "soft",
+    preset: validPreset(saved?.preset) ? saved.preset : "soft",
     voices: Object.fromEntries(voices.map(({ id }) => {
       const settings = saved?.voices?.[id];
       return [id, {

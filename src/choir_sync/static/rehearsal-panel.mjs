@@ -3,6 +3,7 @@ import { currentPlayback, projectedPlayback } from "./session-clock.mjs";
 import { audioBridge } from "./rehearsal-clock.mjs";
 import { measureEntry, RehearsalScheduler } from "./rehearsal-scheduler.mjs";
 import { usableOutputTimestamp } from "./calibration.mjs";
+import { mountInvitation } from "./session-invite.mjs";
 
 const el = (id) => document.getElementById(id);
 const errors = {
@@ -25,6 +26,7 @@ const errors = {
 
 export function mountRehearsal({ selectedSong, context, apply, pause, redraw, scoreFor, preload, schedule, retain, correctionFor }) {
   const client = new SessionClient();
+  const showInvitation = mountInvitation();
   const scheduler = new RehearsalScheduler(scoreFor, schedule);
   let lastMember = null;
   let connectionRevision = 0;
@@ -225,6 +227,7 @@ export function mountRehearsal({ selectedSong, context, apply, pause, redraw, sc
     }
     el("session-form").hidden = Boolean(member);
     el("session-panel").hidden = !member;
+    showInvitation(client.isLeader ? client.member.session_id : null);
     el("session-status").textContent = client.error ? errors[client.error] ?? "Serwer odrzucił polecenie." : "";
     if (member) {
       const role = client.isLeader ? "Prowadzisz próbę" : "Uczestniczysz w próbie";

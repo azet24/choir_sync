@@ -47,6 +47,8 @@ label { display: block; font-weight: 550; }
 #session-roster { padding-left: 1.25rem; }
 #transfer-form button, #session-leave { margin-top: 0.45rem; }
 #session-status:not(:empty) { margin-top: 0.5rem; }
+#session-invite { margin: 0.5rem 0; }
+#session-invite summary { cursor: pointer; min-height: 2rem; }
 #calibration { margin: 0.65rem 0; }
 #calibration summary { cursor: pointer; min-height: 2rem; }
 #calibration-status { margin-top: 0.45rem; }

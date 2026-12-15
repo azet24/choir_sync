@@ -3,6 +3,7 @@
 import io
 import secrets
 from pathlib import Path
+from urllib.parse import urlencode
 
 import qrcode
 from aiohttp import web
@@ -11,7 +12,7 @@ from qrcode.image.pure import PyPNGImage
 from choir_sync.network import ConnectionInfo
 from choir_sync.player_server import SONG_COUNTS, STATIC, add_player_routes
 from choir_sync.session_playback import LEAD_MS
-from choir_sync.sessions import add_session_routes
+from choir_sync.sessions import CODE_ALPHABET, CODE_LENGTH, add_session_routes
 from choir_sync.timing_test import add_timing_routes
 
 
@@ -57,6 +58,13 @@ def create_app(
         if not 0 <= index < len(connection.lan_urls):
             raise web.HTTPNotFound()
         url = connection.lan_urls[index]
+        code = request.query.get("join")
+        if code is not None:
+            if len(code) != CODE_LENGTH or any(
+                char not in CODE_ALPHABET for char in code
+            ):
+                raise web.HTTPBadRequest(text="Invalid rehearsal code")
+            url = f"{url}?{urlencode({'join': code})}"
         output = io.BytesIO()
         _qr(url).make_image(image_factory=PyPNGImage).save(output)
         return web.Response(

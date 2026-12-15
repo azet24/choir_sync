@@ -1,5 +1,5 @@
 import { PracticeAudio } from "./player-audio.mjs";
-import { emphasize, makeMix } from "./player-mixer.mjs";
+import { emphasize, makeMix, validPreset } from "./player-mixer.mjs";
 import { measureLength, measureRange } from "./player-timeline.mjs";
 import { mountRehearsal } from "./rehearsal-panel.mjs";
 import { projectedPlayback } from "./session-clock.mjs";
@@ -12,6 +12,14 @@ const motion = { range: null, tempo: 84, loop: false, metronome: false };
 const voiceRows = new Map();
 const scores = new Map();
 const scoreRequests = new Map();
+const presetKey = "choirsync.practice.preset";
+let preset = null;
+try {
+  const saved = sessionStorage.getItem(presetKey);
+  if (validPreset(saved)) preset = saved;
+} catch {
+  // Keep the selected sound in memory when tab storage is unavailable.
+}
 let song;
 let mix;
 let seeking = false;
@@ -121,7 +129,7 @@ function voiceControls() {
 function showMix() {
   el("master").value = String(Math.round(mix.master * 100));
   el("master-value").textContent = `${el("master").value}%`;
-  el("preset").value = mix.preset;
+  el("preset").value = preset;
   for (const [id, row] of voiceRows) {
     const settings = mix.voices[id];
     row.input.value = String(Math.round(settings.level * 100));
@@ -198,6 +206,8 @@ async function loadSong(id, stillCurrent = () => true) {
     if (revision !== loadRevision || !stillCurrent()) return;
     song = score;
     mix = readMix(song);
+    preset ??= mix.preset;
+    engine.setPreset(preset);
     engine.setSong(song, mix);
     el("tempo").value = String(song.default_tempo_bpm);
     motion.tempo = song.default_tempo_bpm;
@@ -450,8 +460,14 @@ el("master").addEventListener("input", ({ target }) => {
   applyMix();
 });
 el("preset").addEventListener("change", ({ target }) => {
-  mix.preset = target.value;
-  applyMix();
+  if (!validPreset(target.value)) return;
+  preset = target.value;
+  engine.setPreset(preset);
+  try {
+    sessionStorage.setItem(presetKey, preset);
+  } catch {
+    // The setting can still follow song changes in the current page.
+  }
 });
 el("emphasis").addEventListener("change", ({ target }) => {
   if (target.value === "custom") return;

@@ -3,6 +3,7 @@ import { makeTimeline, polyphony, readTimeline, scheduleWindow } from "./player-
 
 const TIMBRES = {
   soft: [["triangle", 1, 1]],
+  sine: [["sine", 1, 1]],
   organ: [["sine", 1, 0.63], ["sine", 2, 0.25], ["sine", 3, 0.12]],
   piano: [["triangle", 1, 0.72], ["sine", 2, 0.20], ["sine", 3, 0.08]],
 };
@@ -17,6 +18,8 @@ export class PracticeAudio {
   #local = null;
   #shared = new Map();
   #nodes = new Set();
+  #futureNotes = new Map();
+  #preset = "soft";
   #scheduledUntil = 0;
 
   setSong(song, mix) {
@@ -48,9 +51,19 @@ export class PracticeAudio {
     if (bank) this.#applyMix(bank, mix);
   }
 
+  setPreset(preset) {
+    if (!Object.hasOwn(TIMBRES, preset) || preset === this.#preset) return;
+    this.#preset = preset;
+    if (!this.context) return;
+    for (const [note, pending] of this.#futureNotes) {
+      const now = this.context.currentTime;
+      if (pending.when <= now) this.#futureNotes.delete(note);
+      else pending.replace(now);
+    }
+  }
+
   #applyMix(bank, mix) {
     const now = this.context.currentTime;
-    bank.mix = mix;
     bank.master.gain.setTargetAtTime(mix.master, now, 0.012);
     for (const [id, value] of Object.entries(channelLevels(mix))) {
       bank.channels.get(id)?.gain.setTargetAtTime(value, now, 0.012);
@@ -68,7 +81,7 @@ export class PracticeAudio {
       channel.connect(master);
       channels.set(id, channel);
     }
-    return { master, channels, mix, noteLevel: 0.72 / Math.max(2, polyphony(song)) };
+    return { master, channels, noteLevel: 0.72 / Math.max(2, polyphony(song)) };
   }
 
   prepareRehearsal(song, mix) {
@@ -134,6 +147,38 @@ export class PracticeAudio {
   }
 
   #tone(event, when, bank, finished = () => {}) {
+    if (event.voice === undefined) return this.#synthesize(event, when, bank, finished);
+    let sound;
+    let stopAt = when + event.duration;
+    const note = {
+      cut: (at) => {
+        stopAt = Math.min(stopAt, at);
+        if (stopAt <= when) this.#futureNotes.delete(note);
+        sound.cut(at);
+      },
+    };
+    const createSound = () => {
+      const instance = this.#synthesize(event, when, bank, () => {
+        if (sound !== instance) return;
+        this.#futureNotes.delete(note);
+        finished(note);
+      });
+      return instance;
+    };
+    sound = createSound();
+    this.#futureNotes.set(note, {
+      when,
+      replace: (now) => {
+        const previous = sound;
+        sound = createSound();
+        previous.cut(now);
+        sound.cut(stopAt);
+      },
+    });
+    return note;
+  }
+
+  #synthesize(event, when, bank, finished) {
     const click = event.voice === undefined;
     const end = when + event.duration;
     const gain = this.context.createGain();
@@ -145,7 +190,7 @@ export class PracticeAudio {
     const releaseAt = end - release;
     gain.gain.setValueAtTime(0, when);
     gain.gain.linearRampToValueAtTime(peak, when + attack);
-    const decay = !click && bank.mix.preset === "piano";
+    const decay = !click && this.#preset === "piano";
     if (decay) {
       gain.gain.exponentialRampToValueAtTime(peak * 0.25, releaseAt);
     } else {
@@ -153,7 +198,7 @@ export class PracticeAudio {
     }
     gain.gain.linearRampToValueAtTime(0, end);
     const frequency = click ? (event.accent ? 1320 : 880) : 440 * 2 ** ((event.pitch - 69) / 12);
-    const partials = click ? [["sine", 1, 1]] : TIMBRES[bank.mix.preset];
+    const partials = click ? [["sine", 1, 1]] : TIMBRES[this.#preset];
     const oscillators = [];
     let stopAt = end;
     const note = {

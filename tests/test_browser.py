@@ -1,5 +1,6 @@
 """Opt-in release checks for multiple independent browser contexts."""
 
+import json
 import os
 import socket
 import subprocess
@@ -13,9 +14,14 @@ from urllib.request import urlopen
 
 import pytest
 
+from choir_sync.song_library import load_library
+
 
 @pytest.fixture
-def browser_server():
+def browser_server(tmp_path):
+    songs, _ = load_library()
+    score = {**songs["first-light"], "id": "second-song", "title": "Second song"}
+    (tmp_path / "second.json").write_text(json.dumps(score), encoding="utf-8")
     host = os.getenv("CHOIRSYNC_TEST_HOST", "127.0.0.1")
     with socket.socket() as reserve:
         reserve.bind((host, 0))
@@ -31,6 +37,8 @@ def browser_server():
             host,
             "--port",
             str(port),
+            "--songs-dir",
+            str(tmp_path),
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -73,7 +81,7 @@ def test_rehearsal_release_workflow(browser_server):
         channel = engine if engine in {"chrome", "msedge"} else None
         browser_type = getattr(playwright, "chromium" if channel else engine)
 
-        def new_player():
+        def new_player(address=browser_server):
             browser = browser_type.launch(channel=channel)
             stack.callback(browser.close)
             context = browser.new_context(
@@ -102,7 +110,7 @@ def test_rehearsal_release_workflow(browser_server):
               };
             }""")
             page = context.new_page()
-            page.goto(browser_server)
+            page.goto(address)
             expect(page.locator("#mixer")).to_be_enabled()
             assert page.evaluate("document.visibilityState") == "visible"
             # Keep the test silent without changing the host's volume or mute state.
@@ -155,8 +163,26 @@ def test_rehearsal_release_workflow(browser_server):
         expect(leader.locator("#session-summary")).to_contain_text("Prowadzisz próbę")
         code = leader.locator("#session-summary").inner_text().split()[-1]
 
-        singer = new_player()
-        join(singer, "Wired singer", code)
+        invitation = f"{browser_server}/?join={code}"
+        leader.get_by_text("Zaproś kodem QR", exact=True).click()
+        if ip_address(urlsplit(browser_server).hostname).is_loopback:
+            expect(leader.locator("#invite-status")).to_contain_text(
+                "Brak adresu dla telefonu"
+            )
+        else:
+            expect(leader.locator("#invite-url")).to_have_attribute("href", invitation)
+            leader.wait_for_function(
+                "document.querySelector('#invite-qr').naturalWidth > 0"
+            )
+        singer = new_player(invitation)
+        expect(singer.get_by_label("Kod próby")).to_have_value(code)
+        assert singer.evaluate("choirTestSockets.length === 0")
+        singer.get_by_label("Twoje imię").fill("Wired singer")
+        singer.get_by_role("button", name="Dołącz", exact=True).click()
+        expect(singer.locator("#session-summary")).to_contain_text(code)
+        expect(singer.locator("#session-invite")).to_be_hidden()
+        singer.get_by_label("Brzmienie").select_option("sine")
+        expect(leader.get_by_label("Brzmienie")).to_have_value("soft")
         ready(leader)
         ready(singer)
         expect(leader.locator("#session-roster")).to_contain_text(
@@ -206,4 +232,21 @@ def test_rehearsal_release_workflow(browser_server):
         singer.get_by_label("Podążaj za prowadzącym").uncheck()
         expect(singer.locator("#play")).to_be_enabled()
         expect(leader.locator("#play")).to_have_text("Wstrzymaj")
+        with singer.expect_response("**/api/songs/second-song"):
+            singer.get_by_label("Utwór", exact=True).select_option("second-song")
+        expect(singer.locator("#mixer")).to_be_enabled()
+        expect(singer.get_by_label("Brzmienie")).to_have_value("sine")
+        singer.reload()
+        expect(singer.get_by_label("Brzmienie")).to_have_value("sine")
+        expect(singer.locator("#session-summary")).to_contain_text(code)
+        unknown_code = "ABCD2345" if code != "ABCD2345" else "ABCD2346"
+        singer.goto(f"{browser_server}/?join={unknown_code}")
+        expect(singer.locator("#session-summary")).to_contain_text(code)
+        singer.get_by_role("button", name="Opuść próbę").click()
+        expect(singer.get_by_label("Kod próby")).to_have_value(unknown_code)
+        singer.get_by_label("Twoje imię").fill("Wired singer")
+        singer.get_by_role("button", name="Dołącz", exact=True).click()
+        expect(singer.locator("#session-status")).to_contain_text(
+            "Nie znaleziono próby"
+        )
         assert not external

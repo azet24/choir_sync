@@ -27,6 +27,16 @@
       </form>
       <div id="session-panel" hidden>
         <p id="session-summary"></p>
+        <details id="session-invite" hidden>
+          <summary>Zaproś kodem QR</summary>
+          <p id="invite-status" role="status"></p>
+          <div id="invite-content" hidden>
+            <label for="invite-address">Adres w sieci lokalnej</label>
+            <select id="invite-address"></select>
+            <p class="join-link"><a id="invite-url"></a></p>
+            <img id="invite-qr" class="join-qr" alt="Kod QR zaproszenia do próby">
+          </div>
+        </details>
         <p id="session-clock"></p>
         <p id="session-timing"></p>
         <p id="session-entry" role="status"></p>
@@ -105,7 +115,7 @@
       <fieldset id="mixer" disabled>
         <legend>Ustawienia słuchawek</legend>
         <div class="columns">
-          <div><label for="preset">Brzmienie</label><select id="preset"><option value="soft">Łagodne</option><option value="organ">Organy</option><option value="piano">Fortepian</option></select></div>
+          <div><label for="preset">Brzmienie</label><select id="preset"><option value="soft">Łagodne</option><option value="organ">Organy</option><option value="piano">Fortepian</option><option value="sine">Czysta sinusoida</option></select></div>
           <div><label for="emphasis">Wyróżnij głos</label><select id="emphasis"></select></div>
         </div>
         <div class="progress">

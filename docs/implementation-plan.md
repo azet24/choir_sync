@@ -68,6 +68,10 @@ Milestone 5 passed 16 Python tests, 19 JavaScript tests, Ruff lint and formattin
 
 The [release verification report](release-verification.md) records the reproducible load and browser results, installation checks, and environment limits. The [user guide](user-guide.md) covers offline installation and rehearsal workflows. The [physical checklist](physical-device-checklist.md) is ready for the first mixed-headphone test. No physical phone access or acoustic result is recorded for Milestone 6.
 
+## Rehearsal invitations and tab sound
+
+The leader can display a rehearsal QR using an advertised LAN address. The link opens the player with the public rehearsal code filled in, and the singer confirms joining through the existing form. The voice sound list includes a pure sine wave. Each tab keeps its sound across song changes and reloads. Changing it replaces queued voice notes at their original timestamps and leaves sounding notes alone. The regular server QR remains available for opening the player.
+
 ## Physical timing procedure
 
 1. Set up a Windows host and a stable rehearsal-like Wi-Fi network. Use the actual LAN address rather than localhost. Record phone, OS, browser, headphone, and wired adapter models. Start with Android Chrome and iOS Safari. Test a mixed pair simultaneously and swap the wired and Bluetooth routes where practical. Confirm representative hardware and shared-clock recording equipment before the trial.
